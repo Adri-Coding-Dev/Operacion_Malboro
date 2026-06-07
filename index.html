@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operación Higía</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="app">
+    <span id="watermark">Operación Higía</span>
+
+    <div id="status">
+      <span id="title">Empezando</span>
+    </div>
+
+    <div id="counter" class="hidden">
+      <div class="counter-block">
+        <span class="counter-number" id="days">0</span>
+        <span class="counter-label">días</span>
+      </div>
+      <div class="counter-block">
+        <span class="counter-number" id="hours">0</span>
+        <span class="counter-label">horas</span>
+      </div>
+      <div class="counter-block">
+        <span class="counter-number" id="minutes">0</span>
+        <span class="counter-label">minutos</span>
+      </div>
+      <div class="counter-block">
+        <span class="counter-number" id="seconds">0</span>
+        <span class="counter-label">segundos</span>
+      </div>
+    </div>
+
+    <button id="btn-si">Sí</button>
+  </div>
+
+  <div id="modal-overlay" class="hidden">
+    <div id="modal">
+      <p id="modal-message">¿Estás segura?</p>
+      <div id="modal-actions">
+        <button id="modal-cancel">Cancelar</button>
+        <button id="modal-confirm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
