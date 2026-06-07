@@ -1,16 +1,16 @@
+<!-- index.html -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Operación Higía</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Operación Higía · Contraseña</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
   <div id="app">
     <span id="watermark">Operación Higía</span>
 
@@ -40,9 +40,11 @@
     <button id="btn-si">Sí</button>
   </div>
 
+  <!-- MODAL con campo de contraseña -->
   <div id="modal-overlay" class="hidden">
     <div id="modal">
-      <p id="modal-message">¿Estás segura?</p>
+      <p id="modal-message">🔐 Verificación necesaria</p>
+      <input type="password" id="modal-password" placeholder="Introduce la contraseña" autocomplete="off" spellcheck="false">
       <div id="modal-actions">
         <button id="modal-cancel">Cancelar</button>
         <button id="modal-confirm">Confirmar</button>

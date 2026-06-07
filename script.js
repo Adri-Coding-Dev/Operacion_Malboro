@@ -1,3 +1,4 @@
+// script.js
 // ─── EmailJS Config ────────────────────────────────────
 const EMAILJS_CONFIG = {
   SERVICE_ID: "service_skh5gas",
@@ -5,11 +6,14 @@ const EMAILJS_CONFIG = {
   PUBLIC_KEY: "V2OxwdAfNzPENpsFb",
 };
 
+// ─── SECRET PASSWORD ───────────────────────────────────
+const REQUIRED_PASSWORD = "Tiernosito";   // exacto, sensible a mayúsculas
+
 // ─── Target Date Config ────────────────────────────────
 const TARGET_DATE = new Date(2026, 5, 8); // 8 de junio de 2026 00:00:00 hora local
 
 // ─── DOM References ────────────────────────────────────
-const titleEl = document.getElementById("title");
+const statusEl = document.getElementById("status");
 const counterEl = document.getElementById("counter");
 const daysEl = document.getElementById("days");
 const hoursEl = document.getElementById("hours");
@@ -19,8 +23,9 @@ const btnSi = document.getElementById("btn-si");
 const modalOverlay = document.getElementById("modal-overlay");
 const modalCancel = document.getElementById("modal-cancel");
 const modalConfirm = document.getElementById("modal-confirm");
+const modalPasswordInput = document.getElementById("modal-password");
+const modalMessage = document.getElementById("modal-message");
 const toast = document.getElementById("toast");
-const statusEl = document.getElementById("status");
 
 // ─── Countdown Logic ───────────────────────────────────
 let intervalId = null;
@@ -34,14 +39,14 @@ function updateCounter() {
   const diff = now.getTime() - TARGET_DATE.getTime();
 
   if (diff < 0) {
-    // Before target date: show "Empezando", hide counter and button
+    // Antes de la fecha objetivo: mostrar "Empezando", ocultar contador y botón
     statusEl.classList.remove("hidden");
     counterEl.classList.add("hidden");
     btnSi.classList.add("hidden");
     return;
   }
 
-  // After target date: show counter and button
+  // Después de la fecha: mostrar contador y botón
   statusEl.classList.add("hidden");
   counterEl.classList.remove("hidden");
   btnSi.classList.remove("hidden");
@@ -64,13 +69,36 @@ function startCounter() {
   intervalId = setInterval(updateCounter, 1000);
 }
 
-// ─── Modal Logic ───────────────────────────────────────
+// ─── Modal Logic + Password handling ───────────────────
+let isSending = false;
+
+function resetModalState() {
+  if (modalPasswordInput) {
+    modalPasswordInput.value = "";
+    modalPasswordInput.style.borderColor = "";
+    modalPasswordInput.style.boxShadow = "";
+    modalPasswordInput.disabled = false;
+  }
+  if (modalConfirm) {
+    modalConfirm.textContent = "Confirmar";
+    modalConfirm.disabled = false;
+  }
+  if (modalCancel) modalCancel.disabled = false;
+  if (modalMessage) modalMessage.textContent = "🔐 Verificación necesaria";
+  isSending = false;
+}
+
 function openModal() {
+  resetModalState();
   modalOverlay.classList.remove("hidden");
+  setTimeout(() => {
+    if (modalPasswordInput) modalPasswordInput.focus();
+  }, 80);
 }
 
 function closeModal() {
   modalOverlay.classList.add("hidden");
+  resetModalState();
 }
 
 // ─── Toast Logic ───────────────────────────────────────
@@ -94,27 +122,85 @@ async function sendEmail() {
     await emailjs.send(
       EMAILJS_CONFIG.SERVICE_ID,
       EMAILJS_CONFIG.TEMPLATE_ID,
-      { message: "Ha pulsado el botón Sí" },
+      { message: "Ha pulsado el botón Sí (contraseña validada correctamente)" },
       EMAILJS_CONFIG.PUBLIC_KEY
     );
-    showToast("Mensaje enviado", "success");
-  } catch {
-    showToast("Ha ocurrido un error. Inténtalo de nuevo.", "error");
+    showToast("✅ Mensaje enviado con éxito", "success");
+    return true;
+  } catch (err) {
+    console.error("EmailJS error:", err);
+    showToast("❌ Error al enviar. Inténtalo de nuevo.", "error");
+    return false;
   }
+}
+
+// ─── Acción confirmar con verificación de contraseña ───
+async function onConfirmPassword() {
+  if (isSending) return;
+
+  const enteredPassword = modalPasswordInput.value;
+  if (enteredPassword !== REQUIRED_PASSWORD) {
+    // contraseña incorrecta: feedback visual
+    modalPasswordInput.style.borderColor = "#F38BA8";
+    modalPasswordInput.style.boxShadow = "0 0 0 2px rgba(243, 139, 168, 0.3)";
+    setTimeout(() => {
+      if (modalPasswordInput) {
+        modalPasswordInput.style.borderColor = "";
+        modalPasswordInput.style.boxShadow = "";
+      }
+    }, 600);
+    showToast("🔒 Contraseña incorrecta. Inténtalo de nuevo", "error");
+    modalPasswordInput.value = "";
+    modalPasswordInput.focus();
+    return;
+  }
+
+  // contraseña correcta -> bloqueamos interfaz mientras se envía
+  isSending = true;
+  modalConfirm.disabled = true;
+  modalCancel.disabled = true;
+  modalConfirm.textContent = "Enviando...";
+  modalPasswordInput.disabled = true;
+  modalMessage.textContent = "📨 Enviando mensaje...";
+
+  const emailSuccess = await sendEmail();
+
+  // restaurar estado del modal después del envío
+  modalConfirm.disabled = false;
+  modalCancel.disabled = false;
+  modalPasswordInput.disabled = false;
+  modalConfirm.textContent = "Confirmar";
+  modalMessage.textContent = "🔐 Verificación necesaria";
+
+  if (emailSuccess) {
+    closeModal();
+  } else {
+    modalPasswordInput.value = "";
+    modalPasswordInput.focus();
+  }
+  isSending = false;
 }
 
 // ─── Event Listeners ───────────────────────────────────
 btnSi.addEventListener("click", openModal);
-
 modalCancel.addEventListener("click", closeModal);
-
 modalOverlay.addEventListener("click", (e) => {
   if (e.target === modalOverlay) closeModal();
 });
+modalConfirm.addEventListener("click", onConfirmPassword);
 
-modalConfirm.addEventListener("click", async () => {
-  closeModal();
-  await sendEmail();
+modalPasswordInput.addEventListener("keypress", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (!modalConfirm.disabled && !isSending) onConfirmPassword();
+  }
+});
+
+modalPasswordInput.addEventListener("input", () => {
+  if (modalPasswordInput.style.borderColor) {
+    modalPasswordInput.style.borderColor = "";
+    modalPasswordInput.style.boxShadow = "";
+  }
 });
 
 // ─── Init ──────────────────────────────────────────────
